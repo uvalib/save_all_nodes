@@ -19,11 +19,15 @@ class SaveAllNodesCommands extends DrushCommands {
   use StringTranslationTrait;
 
   /**
-   * The logger.
+   * The module's logger channel.
    *
-   * @var LoggerInterface|null
+   * Not named $logger: Drush's DrushCommands base class owns that property and
+   * its logger() method is typed to Drush's own logger. Overwriting it with a
+   * Drupal LoggerChannel breaks every Drush 13 command at bootstrap.
+   *
+   * @var \Psr\Log\LoggerInterface
    */
-  protected ?\Psr\Log\LoggerInterface $logger;
+  protected LoggerInterface $loggerChannel;
 
   /**
    * The cache backend.
@@ -55,7 +59,7 @@ class SaveAllNodesCommands extends DrushCommands {
     EntityTypeManagerInterface $entity_type_manager
   ) {
     parent::__construct();
-    $this->logger = $loggerFactory->get('save_all_nodes');
+    $this->loggerChannel = $loggerFactory->get('save_all_nodes');
     $this->configFactory = $config_factory;
     $this->entityTypeManager = $entity_type_manager;
   }
